@@ -270,6 +270,7 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
     private Spinner network_spin;
     private CircleProgressBar progress;
     private BroadcastReceiver v2rayBroadCastReceiver;
+    private BroadcastReceiver startOpenVPNReceiver;
     private SharedPreferences myPrefs;
     private TextView mExpireDate;
     private String date = "Expiry: --/--/-- | 0 Days";
@@ -515,6 +516,17 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
         setBottomLayout();
         doBindService();
         dobindInjector();
+        startOpenVPNReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                startOpenVPN();
+            }
+        };
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(startOpenVPNReceiver, new IntentFilter("com.nur.tunnel.START_OPENVPN"), Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(startOpenVPNReceiver, new IntentFilter("com.nur.tunnel.START_OPENVPN"));
+        }
 
 
         mAppUpdateManager = AppUpdateManagerFactory.create(this);
@@ -1718,6 +1730,10 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
             unregisterReceiver(v2rayBroadCastReceiver);
             v2rayBroadCastReceiver = null;
         }
+        if (startOpenVPNReceiver != null) {
+            unregisterReceiver(startOpenVPNReceiver);
+            startOpenVPNReceiver = null;
+        }
         Log.d(TAG, "CLI: onDestroy called");
         super.onDestroy();
     }
@@ -2237,10 +2253,24 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
         this.finish_on_connect = FinishOnConnect.DISABLED;
         int viewid = v.getId();
         if (viewid == R.id.connect) {
-            mRandowmServer = new Random().nextInt(getServersArray().length());
-            status_view.setTextColor(Color.BLACK);
+            JSONArray srvArr = getServersArray();
+            if (srvArr == null || srvArr.length() == 0) {
+                showToast("لا توجد خوادم متاحة — اضغط Update أولاً");
+                return;
+            }
+            mRandowmServer = new Random().nextInt(srvArr.length());
+            status_view.setTextColor(getResources().getColor(R.color.accent_color));
             String user = Defaults.USERNAME;
             String pass = Defaults.PASSWORD;
+            try {
+                JSONObject activeSrv = profile_spin.getSelectedItemPosition() == 0 ? srvArr.getJSONObject(mRandowmServer) : getServer();
+                if (activeSrv != null && activeSrv.optBoolean("AutoLogin", false)) {
+                    String su = activeSrv.optString("Username", "");
+                    String sp = activeSrv.optString("Password", "");
+                    if (!su.isEmpty()) user = su;
+                    if (!sp.isEmpty()) pass = sp;
+                }
+            } catch (Exception ignored) {}
             myuser.setText(user);
             mypass.setText(pass);
             editor.putString(USERNAME, user);
@@ -2437,30 +2467,53 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
         }
     }
 
+    private String safeDecryptField(String raw) {
+        if (raw == null || raw.isEmpty()) return "";
+        try {
+            String dec = VPNUtil.decrypt(raw);
+            return dec != null ? dec : raw;
+        } catch (Exception ignored) {
+            return raw;
+        }
+    }
+
     private void startInjector() {
 
         //startActivity(new Intent(OpenVPNClient.this,LogActivity.class));
         try {
             StatisticsGraphData.getStatisticData().getDataTransferStats().startConnected();
             ConfigUtil config = ConfigUtil.getInstance(this);
-            int mRandomServer = new Random().nextInt(getServersArray().length());
-            JSONObject server = null;
-            if (profile_spin.getSelectedItemPosition() == 0) {
-                server = getServersArray().getJSONObject(mRandomServer);
-            } else {
-                server = getServer();
+            JSONArray srvArray = getServersArray();
+            if (srvArray == null || srvArray.length() == 0) {
+                showToast("لا توجد خوادم — يرجى التحديث");
+                return;
+            }
+            if (mRandowmServer < 0 || mRandowmServer >= srvArray.length()) {
+                mRandowmServer = new Random().nextInt(srvArray.length());
+            }
+            JSONObject server = profile_spin.getSelectedItemPosition() == 0
+                    ? srvArray.getJSONObject(mRandowmServer)
+                    : getServer();
+            if (server == null) {
+                server = srvArray.getJSONObject(0);
             }
 
+            status_view.setText("Connecting...");
+            status_view.setTextColor(getResources().getColor(R.color.accent_color));
+            if (progress != null) {
+                progress.setColor(getResources().getColor(R.color.accent_color));
+                progress.setProgressWithAnimation((float) 45);
+            }
 
-            String serverName = server.getString("Name");
-            String sshHost = server.getString("ServerIPHost");
-            String cf = server.getString("ServerCloudFrontHost");
+            String serverName = server.optString("Name", "Server");
+            String sshHost = server.optString("ServerIPHost", "");
+            String cf = server.optString("ServerCloudFrontHost", "");
             config.setServerSelectedName(serverName);
             config.setSSHHost(sshHost);
-            config.setSSHPort((server.getString("OpenVPNTCPPort")));
-            config.setSSLPort(server.getString("OpenVPNSSLPort"));
+            config.setSSHPort(server.optString("OpenVPNTCPPort", "1193"));
+            config.setSSLPort(server.optString("OpenVPNSSLPort", "443"));
             JSONObject payloadJs = (JSONObject) network_spin.getSelectedItem();
-            int tunnel_type = payloadJs.getInt("TunnelType");
+            int tunnel_type = payloadJs.optInt("TunnelType", 2);
             config.setTunnelType(tunnel_type);
             updateServiceLabel(tunnel_type);
             if (tunnel_type == ConfigUtil.MODE_V2RAY) {
@@ -2492,10 +2545,10 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
 
 
                     updateServiceLabel(tunnel_type);
-                    config.setNetworkSelectedName(payloadJs.getString("Name"));
+                    config.setNetworkSelectedName(payloadJs.optString("Name", "Network"));
                     if (payloadJs.has("FrontQuery") && payloadJs.has("BackQuery")) {
-                        String front_query = payloadJs.getString("FrontQuery");
-                        String back_query = payloadJs.getString("BackQuery");
+                        String front_query = payloadJs.optString("FrontQuery", "");
+                        String back_query = payloadJs.optString("BackQuery", "");
                         if (front_query.isEmpty() && back_query.isEmpty()) {
                             config.setIsQueryMode(false);
                         } else if (!front_query.isEmpty()) {
@@ -2513,16 +2566,16 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
                     if (tunnel_type == ConfigUtil.MODE_SSH_HTTP_PROXY || tunnel_type == ConfigUtil.MODE_SSL_HTTP_PROXY) {
                         if (tunnel_type == ConfigUtil.MODE_SSH_HTTP_PROXY) {
                             if (payloadJs.has("ServerHostDNS")) {
-                                if (payloadJs.getString("ServerHostDNS").equals("cf")) {
+                                if (payloadJs.optString("ServerHostDNS", "cf").equals("cf")) {
 
                                     config.setSSHHost(sshHost);
-                                } else if (payloadJs.getString("ServerHostDNS").equals("ws")) {
+                                } else if (payloadJs.optString("ServerHostDNS", "cf").equals("ws")) {
 
                                     config.setSSHHost(cf);
-                                } else if (payloadJs.getString("ServerHostDNS").equals("http")) {
+                                } else if (payloadJs.optString("ServerHostDNS", "cf").equals("http")) {
                                     if (server.has("ServerHTTPHost")) {
-                                        if (!server.getString("ServerHTTPHost").isEmpty()) {
-                                            config.setSSHHost(server.getString("ServerHTTPHost"));
+                                        if (!server.optString("ServerHTTPHost", sshHost).isEmpty()) {
+                                            config.setSSHHost(server.optString("ServerHTTPHost", sshHost));
 
                                         } else {
 
@@ -2537,16 +2590,16 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
                         }
                         if (tunnel_type == ConfigUtil.MODE_SSL_HTTP_PROXY) {
                             if (payloadJs.has("ServerHostDNS")) {
-                                if (payloadJs.getString("ServerHostDNS").equals("cf")) {
+                                if (payloadJs.optString("ServerHostDNS", "cf").equals("cf")) {
 
                                     config.setSSHHost(sshHost);
-                                } else if (payloadJs.getString("ServerHostDNS").equals("ws")) {
+                                } else if (payloadJs.optString("ServerHostDNS", "cf").equals("ws")) {
 
                                     config.setSSHHost(cf);
-                                } else if (payloadJs.getString("ServerHostDNS").equals("http")) {
+                                } else if (payloadJs.optString("ServerHostDNS", "cf").equals("http")) {
                                     if (server.has("ServerHTTPHost")) {
-                                        if (!server.getString("ServerHTTPHost").isEmpty()) {
-                                            config.setSSHHost(server.getString("ServerHTTPHost"));
+                                        if (!server.optString("ServerHTTPHost", sshHost).isEmpty()) {
+                                            config.setSSHHost(server.optString("ServerHTTPHost", sshHost));
 
                                         } else {
 
@@ -2561,14 +2614,14 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
                         }
                         if (payloadJs.has("ProxySettings")) {
                             JSONObject proxySettings = payloadJs.getJSONObject("ProxySettings");
-                            String proxy = VPNUtil.decrypt(proxySettings.getString("Squid"));
-                            config.setProxyPort(proxySettings.getString("Port"));
+                            String proxy = safeDecryptField(proxySettings.optString("Squid", "[Default]"));
+                            config.setProxyPort(proxySettings.optString("Port", "8080"));
                             if (proxy.contains("Default") || proxy.isEmpty()) {
                                 if (payloadJs.has("ServerHostDNS")) {
-                                    if (payloadJs.getString("ServerHostDNS").equals("http")) {
+                                    if (payloadJs.optString("ServerHostDNS", "cf").equals("http")) {
                                         if (server.has("ServerHTTPHost")) {
-                                            if (!server.getString("ServerHTTPHost").isEmpty()) {
-                                                config.setProxy(server.getString("ServerHTTPHost"));
+                                            if (!server.optString("ServerHTTPHost", sshHost).isEmpty()) {
+                                                config.setProxy(server.optString("ServerHTTPHost", sshHost));
                                             } else {
                                                 config.setProxy(sshHost);
                                             }
@@ -2576,7 +2629,7 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
                                             config.setProxy(sshHost);
                                         }
                                     }
-                                    if (payloadJs.getString("ServerHostDNS").equals("ws")) {
+                                    if (payloadJs.optString("ServerHostDNS", "cf").equals("ws")) {
                                         if (server.has("ServerCloudFrontHost")) {
                                             if (!server.getString("ServerCloudFrontHost").isEmpty()) {
                                                 config.setProxy(cf);
@@ -2587,7 +2640,7 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
                                             config.setProxy(sshHost);
                                         }
                                     }
-                                    if (payloadJs.getString("ServerHostDNS").equals("cf")) {
+                                    if (payloadJs.optString("ServerHostDNS", "cf").equals("cf")) {
                                         config.setProxy(sshHost);
                                     }
                                 } else {
@@ -2605,16 +2658,16 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
                     }
                     if (tunnel_type == ConfigUtil.MODE_SSL_DIRECT) {
                         if (payloadJs.has("ServerHostDNS")) {
-                            if (payloadJs.getString("ServerHostDNS").equals("cf")) {
+                            if (payloadJs.optString("ServerHostDNS", "cf").equals("cf")) {
 
                                 config.setSSHHost(sshHost);
-                            } else if (payloadJs.getString("ServerHostDNS").equals("ws")) {
+                            } else if (payloadJs.optString("ServerHostDNS", "cf").equals("ws")) {
 
                                 config.setSSHHost(cf);
-                            } else if (payloadJs.getString("ServerHostDNS").equals("http")) {
+                            } else if (payloadJs.optString("ServerHostDNS", "cf").equals("http")) {
                                 if (server.has("ServerHTTPHost")) {
-                                    if (!server.getString("ServerHTTPHost").isEmpty()) {
-                                        config.setSSHHost(server.getString("ServerHTTPHost"));
+                                    if (!server.optString("ServerHTTPHost", sshHost).isEmpty()) {
+                                        config.setSSHHost(server.optString("ServerHTTPHost", sshHost));
 
                                     } else {
 
@@ -2629,16 +2682,16 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
                     }
                     if (tunnel_type == ConfigUtil.MODE_SSL_DIRECT_WITH_PAYLOAD) {
                         if (payloadJs.has("ServerHostDNS")) {
-                            if (payloadJs.getString("ServerHostDNS").equals("cf")) {
+                            if (payloadJs.optString("ServerHostDNS", "cf").equals("cf")) {
 
                                 config.setSSHHost(sshHost);
-                            } else if (payloadJs.getString("ServerHostDNS").equals("ws")) {
+                            } else if (payloadJs.optString("ServerHostDNS", "cf").equals("ws")) {
 
                                 config.setSSHHost(cf);
-                            } else if (payloadJs.getString("ServerHostDNS").equals("http")) {
+                            } else if (payloadJs.optString("ServerHostDNS", "cf").equals("http")) {
                                 if (server.has("ServerHTTPHost")) {
-                                    if (!server.getString("ServerHTTPHost").isEmpty()) {
-                                        config.setSSHHost(server.getString("ServerHTTPHost"));
+                                    if (!server.optString("ServerHTTPHost", sshHost).isEmpty()) {
+                                        config.setSSHHost(server.optString("ServerHTTPHost", sshHost));
 
                                     } else {
 
@@ -2677,64 +2730,71 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
                         config.setHTTPayload(c_inject);
                     } else {
                         if (payloadJs.has("SNIHost")) {
-                            if (!payloadJs.getString("SNIHost").isEmpty()) {
+                            if (!payloadJs.optString("SNIHost", "").isEmpty()) {
                                 if (payloadJs.has("ServerHostDNS")) {
-                                    if (payloadJs.getString("ServerHostDNS").equals("http")) {
+                                    if (payloadJs.optString("ServerHostDNS", "cf").equals("http")) {
                                         if (server.has("ServerHTTPHost")) {
-                                            if (!server.getString("ServerHTTPHost").isEmpty()) {
-                                                config.setSni(VPNUtil.decrypt(payloadJs.getString("SNIHost")).replace("[host]", server.getString("ServerHTTPHost")).replace("JX", server.getString("ServerHTTPHost")).replace("[cf]", cf).replace("[rlb]", "ServerHTTPHost").replace("[nur]", "ServerHTTPHost"));
+                                            if (!server.optString("ServerHTTPHost", sshHost).isEmpty()) {
+                                                config.setSni(safeDecryptField(payloadJs.optString("SNIHost", "")).replace("[host]", server.optString("ServerHTTPHost", sshHost)).replace("JX", server.optString("ServerHTTPHost", sshHost)).replace("[cf]", cf).replace("[rlb]", "ServerHTTPHost").replace("[nur]", "ServerHTTPHost"));
                                             } else {
-                                                config.setSni(VPNUtil.decrypt(payloadJs.getString("SNIHost")).replace("[host]", sshHost));
+                                                config.setSni(safeDecryptField(payloadJs.optString("SNIHost", "")).replace("[host]", sshHost));
 
                                             }
                                         } else {
-                                            config.setSni(VPNUtil.decrypt(payloadJs.getString("SNIHost")).replace("[host]", sshHost));
+                                            config.setSni(safeDecryptField(payloadJs.optString("SNIHost", "")).replace("[host]", sshHost));
                                         }
                                     }
-                                    if (payloadJs.getString("ServerHostDNS").equals("ws")) {
+                                    if (payloadJs.optString("ServerHostDNS", "cf").equals("ws")) {
                                         if (server.has("ServerCloudFrontHost")) {
                                             if (!server.getString("ServerCloudFrontHost").isEmpty()) {
-                                                config.setSni(VPNUtil.decrypt(payloadJs.getString("SNIHost")).replace("[host]", cf));
+                                                config.setSni(safeDecryptField(payloadJs.optString("SNIHost", "")).replace("[host]", cf));
 
                                             } else {
-                                                config.setSni(VPNUtil.decrypt(payloadJs.getString("SNIHost")).replace("[host]", sshHost));
+                                                config.setSni(safeDecryptField(payloadJs.optString("SNIHost", "")).replace("[host]", sshHost));
 
                                             }
                                         } else {
-                                            config.setSni(VPNUtil.decrypt(payloadJs.getString("SNIHost")).replace("[host]", sshHost));
+                                            config.setSni(safeDecryptField(payloadJs.optString("SNIHost", "")).replace("[host]", sshHost));
 
                                         }
                                     }
-                                    if (payloadJs.getString("ServerHostDNS").equals("cf")) {
-                                        config.setSni(VPNUtil.decrypt(payloadJs.getString("SNIHost")).replace("[host]", sshHost));
+                                    if (payloadJs.optString("ServerHostDNS", "cf").equals("cf")) {
+                                        config.setSni(safeDecryptField(payloadJs.optString("SNIHost", "")).replace("[host]", sshHost));
                                     }
                                 } else {
-                                    config.setSni(VPNUtil.decrypt(payloadJs.getString("SNIHost")).replace("[host]", sshHost));
+                                    config.setSni(safeDecryptField(payloadJs.optString("SNIHost", "")).replace("[host]", sshHost));
                                 }
 
                             } else {
-                                config.setSni(payloadJs.getString("SNIHost").replace("[host]", server.getString("ServerHTTPHost")).replace("JX", server.getString("ServerHTTPHost")).replace("[cf]", cf).replace("[rlb]", "ServerHTTPHost").replace("[nur]", "ServerHTTPHost"));
+                                config.setSni(payloadJs.optString("SNIHost", "").replace("[host]", server.optString("ServerHTTPHost", sshHost)).replace("JX", server.optString("ServerHTTPHost", sshHost)).replace("[cf]", cf).replace("[rlb]", "ServerHTTPHost").replace("[nur]", "ServerHTTPHost"));
                             }
 
                         }
 
                         if (payloadJs.has("Payload")) {
-                            if (payloadJs.getString("Payload").isEmpty()) {
-                                config.setHTTPayload(payloadJs.getString("Payload").replace("[host]", server.getString("ServerHTTPHost")).replace("JX", server.getString("ServerHTTPHost")).replace("[cf]", cf).replace("[rlb]", "ServerHTTPHost").replace("[nur]", "ServerHTTPHost"));
+                            if (payloadJs.optString("Payload", "").isEmpty()) {
+                                config.setHTTPayload(payloadJs.optString("Payload", "").replace("[host]", server.optString("ServerHTTPHost", sshHost)).replace("JX", server.optString("ServerHTTPHost", sshHost)).replace("[cf]", cf).replace("[rlb]", "ServerHTTPHost").replace("[nur]", "ServerHTTPHost"));
                             } else {
-                                config.setHTTPayload(VPNUtil.decrypt(payloadJs.getString("Payload")).replace("[host]", server.getString("ServerHTTPHost")).replace("JX", server.getString("ServerHTTPHost")).replace("[cf]", cf).replace("[rlb]", "ServerHTTPHost").replace("[nur]", "ServerHTTPHost"));
+                                config.setHTTPayload(safeDecryptField(payloadJs.optString("Payload", "")).replace("[host]", server.optString("ServerHTTPHost", sshHost)).replace("JX", server.optString("ServerHTTPHost", sshHost)).replace("[cf]", cf).replace("[rlb]", "ServerHTTPHost").replace("[nur]", "ServerHTTPHost"));
                             }
                         }
                     }
 
 
+                    enabledWidgets(false);
                     startService(new Intent(this, InjectorService.class).setAction("START"));
 
                 }
             }
         } catch (Exception e) {
-            Toast.makeText(OpenVPNClient.this, e.getMessage(), Toast.LENGTH_SHORT).show();
-            //showToast(e.getMessage());
+            enabledWidgets(true);
+            if (progress != null) {
+                progress.setProgressWithAnimation(0.0f);
+                progress.setColor(getResources().getColor(R.color.jx_start_bg));
+            }
+            status_view.setText("Disconnected");
+            status_view.setTextColor(getResources().getColor(R.color.jx_start_bg));
+            Toast.makeText(OpenVPNClient.this, e.getMessage() != null ? e.getMessage() : "Connection error", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -2745,7 +2805,7 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
         progress.setProgressWithAnimation((float) 60);
         if (V2rayController.IsPreparedForConnection(OpenVPNClient.this)) {
             JSONObject payloadJs = (JSONObject) network_spin.getSelectedItem();
-            String config = VPNUtil.decrypt(payloadJs.getString("Payload"));
+            String config = safeDecryptField(payloadJs.optString("Payload", ""));
             V2rayController.StartV2ray(getApplicationContext(), "Default", V2ray2Json.convert(OpenVPNClient.this, config), null);
         } else {
             prepareForConnection();
@@ -3180,6 +3240,9 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
         String response = null;
         boolean is_auth_pwd_save = RETAIN_AUTH;
         String profile_name = selected_profile_name();
+        if (selected_profile() == null && profile_list() != null && profile_list().size() > 0) {
+            profile_name = ((Profile) profile_list().get(0)).get_name();
+        }
         if (this.proxy_group.getVisibility() == View.VISIBLE) {
             ProxyList proxy_list = get_proxy_list();
             if (proxy_list != null) {
@@ -3228,7 +3291,15 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
 
         switch (request) {
             case 0101:
-                TunnelManagerHelper.startSocksHttp(this);
+                if (result != RESULT_OK) {
+                    enabledWidgets(true);
+                    if (progress != null) {
+                        progress.setProgressWithAnimation(0.0f);
+                    }
+                    status_view.setText("Disconnected");
+                } else {
+                    TunnelManagerHelper.startSocksHttp(this);
+                }
                 break;
             case SelectNetworkActivity.SELECT_NETWORK_CODE:
                 if (RESULT_OK == result) {
@@ -3579,13 +3650,22 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
     public void startUDP() {
         try {
             TextView subtitle = findViewById(R.id.status);
-            subtitle.setText("Connecting");
-            status_view.setTextColor(getResources().getColor(R.color.jx_start_bg));
+            subtitle.setText("Connecting...");
+            status_view.setTextColor(getResources().getColor(R.color.accent_color));
+            if (progress != null) {
+                progress.setColor(getResources().getColor(R.color.accent_color));
+                progress.setProgressWithAnimation(45.0f);
+            }
             ConfigUtil config = ConfigUtil.getInstance(this);
             JSONObject payloadJs = (JSONObject) network_spin.getSelectedItem();
-            config.setUDPConfig(VPNUtil.decrypt(payloadJs.getString("Payload")).replace("auth_xxx", String.format("%s:%s", myuser.getText().toString(), mypass.getText().toString())));
+            config.setUDPConfig(safeDecryptField(payloadJs.optString("Payload", "")).replace("auth_xxx", String.format("%s:%s", myuser.getText().toString(), mypass.getText().toString())));
             launchVPN();
         } catch (Exception e) {
+            enabledWidgets(true);
+            if (progress != null) {
+                progress.setProgressWithAnimation(0.0f);
+            }
+            status_view.setText("Disconnected");
             Toast.makeText(OpenVPNClient.this, e.toString(), Toast.LENGTH_LONG).show();
         }
     }
