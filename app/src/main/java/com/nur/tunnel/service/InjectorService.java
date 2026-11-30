@@ -229,8 +229,9 @@ public class InjectorService extends Service implements Runnable, Handler.Callba
                     if (c == null) {
                         return false;
                     }
-                    String proxy = config.getProxy();
-                    int proxyPort = Integer.parseInt(config.getProxyPort());
+                    String proxy = (config.getProxy() != null && !config.getProxy().isEmpty()) ? config.getProxy() : config.getSSHHost();
+                    String portRaw = config.getProxyPort();
+                    int proxyPort = (portRaw != null && !portRaw.isEmpty()) ? Integer.parseInt(portRaw.trim()) : 8080;
 
                     String remote = proxy + ":" + proxyPort;
 
@@ -247,7 +248,9 @@ public class InjectorService extends Service implements Runnable, Handler.Callba
                     String host = str.split(":")[0];
                     int port = Integer.parseInt(str.split(":")[1]);
 
-                    connectSocket(host, port);
+                    String targetSslHost = (config.getSSHHost() != null && !config.getSSHHost().isEmpty()) ? config.getSSHHost() : host;
+                    int targetSslPort = config.getSSLPort() > 0 ? config.getSSLPort() : port;
+                    connectSocket(targetSslHost, targetSslPort);
                     connectSSL();
                     send200Status(client.getOutputStream());
 
@@ -493,7 +496,12 @@ public class InjectorService extends Service implements Runnable, Handler.Callba
             log(String.format("Listening to localport %s", Integer.toString(8989)));
             log("Listening for incoming connection");
 
-            ss = new ServerSocket(8989);
+            if (ss != null && !ss.isClosed()) {
+                try { ss.close(); } catch (Exception ignored) {}
+            }
+            ss = new ServerSocket();
+            ss.setReuseAddress(true);
+            ss.bind(new InetSocketAddress(8989));
 
             if (mTunnelType == ConfigUtil.MODE_SSL_DIRECT || mTunnelType == ConfigUtil.MODE_SSL_DIRECT_WITH_PAYLOAD || mTunnelType == ConfigUtil.MODE_SSL_HTTP_PROXY) {
 
@@ -574,7 +582,13 @@ public class InjectorService extends Service implements Runnable, Handler.Callba
     }
 
     private void startVPN() {
-        InjectorListener.startOpenVPN();
+        if (InjectorListener != null) {
+            InjectorListener.startOpenVPN();
+        } else {
+            Intent startIntent = new Intent("com.nur.tunnel.START_OPENVPN");
+            startIntent.setPackage(getPackageName());
+            sendBroadcast(startIntent);
+        }
     }
 
     public interface InjectorListener {
