@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="fill_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        style="@style/group"
+        android:padding="12.0dip">
+
+        <TextView
+            android:id="@+id/proxy_creds_title"
+            style="@style/title" />
+
+        <TextView
+            android:id="@+id/prev_creds_not_accepted"
+            style="@style/item"
+            android:text="@string/proxy_prev_creds_not_accepted"
+            android:textColor="#ffff8080"
+            android:visibility="gone" />
+
+        <TextView
+            style="@style/label"
+            android:paddingTop="8.0sp"
+            android:text="@string/proxy_username" />
+
+        <EditText
+            android:id="@+id/proxy_username"
+            style="@style/edit"
+            android:imeOptions="actionNext"
+            android:nextFocusDown="@+id/proxy_password" />
+
+        <TextView
+            style="@style/label"
+            android:text="@string/proxy_password" />
+
+        <EditText
+            android:id="@+id/proxy_password"
+            style="@style/edit"
+            android:imeOptions="actionDone"
+            android:password="true" />
+
+        <LinearLayout
+            style="@style/group"
+            android:padding="8.0sp">
+
+            <CheckBox
+                android:id="@+id/proxy_remember_creds"
+                style="@style/item"
+                android:text="@string/proxy_remember_creds_prompt" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/proxy_button_group"
+            android:layout_width="fill_parent"
+            android:layout_height="fill_parent"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/proxy_ok_button"
+                style="@style/item"
+                android:layout_width="0.0dip"
+                android:layout_weight="0.5"
+                android:text="@string/proxy_ok_button" />
+
+            <Button
+                android:id="@+id/proxy_cancel_button"
+                style="@style/item"
+                android:layout_width="0.0dip"
+                android:layout_weight="0.5"
+                android:text="@string/proxy_cancel_button" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

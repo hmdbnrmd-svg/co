@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="fill_parent"
+    android:layout_height="fill_parent"
+    android:padding="3.0sp">
+
+    <ImageView
+        android:id="@+id/fdrowimage"
+        android:layout_width="wrap_content"
+        android:layout_height="35.0dip"
+        android:layout_alignParentLeft="true"
+        android:paddingLeft="3.0sp"
+        android:paddingTop="3.0sp"
+        android:paddingRight="5.0sp"
+        android:paddingBottom="3.0sp" />
+
+    <TextView
+        android:id="@+id/fdrowtext"
+        android:layout_width="fill_parent"
+        android:layout_height="35.0dip"
+        android:layout_alignTop="@+id/fdrowimage"
+        android:layout_alignBottom="@+id/fdrowimage"
+        android:layout_toRightOf="@+id/fdrowimage"
+        android:gravity="center_vertical"
+        android:text="@+id/fdrowtext"
+        android:textSize="23.0dip" />
+</RelativeLayout>

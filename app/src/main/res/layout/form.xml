@@ -1,0 +1,526 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+
+    <include layout="@layout/activity_main" />
+
+    <ScrollView
+        android:id="@+id/main_scroll_view"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone">
+
+        <LinearLayout
+            style="@style/group"
+            android:padding="3.0mm">
+
+            <LinearLayout
+                android:id="@+id/post_import_help_blurb"
+                style="@style/info_box"
+                android:paddingBottom="10.0dip"
+                android:visibility="gone">
+
+                <LinearLayout
+                    style="@style/group_wrap"
+                    android:background="@drawable/info_box">
+
+                    <TextView
+                        style="@style/item"
+                        android:text="@string/import_help_title"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/import_help_text"
+                        style="@style/subtitle"
+                        android:text="@string/import_help_text" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <RelativeLayout
+                android:id="@+id/profile_group"
+                style="@style/prop_layout"
+                android:orientation="horizontal">
+
+                <LinearLayout style="@style/group">
+
+                    <TextView
+                        style="@style/label"
+                        android:text="@string/profile_prompt" />
+
+                    <Spinner
+                        android:id="@+id/profile"
+                        style="@style/item_wrap"
+                        android:focusable="false"
+                        android:prompt="@string/profile_prompt" />
+
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/profile_edit"
+                    style="@style/prop_image"
+                    android:src="@drawable/edit" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
+                android:id="@+id/proxy_group"
+                style="@style/prop_layout"
+                android:orientation="horizontal">
+
+                <LinearLayout style="@style/group">
+
+                    <TextView
+                        style="@style/label"
+                        android:text="@string/proxy_prompt" />
+
+                    <Spinner
+                        android:id="@+id/proxy"
+                        style="@style/item_wrap"
+                        android:prompt="@string/proxy_prompt" />
+
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/proxy_edit"
+                    style="@style/prop_image"
+                    android:src="@drawable/edit" />
+
+            </RelativeLayout>
+
+            <LinearLayout
+                android:id="@+id/server_group"
+                style="@style/group">
+
+                <TextView
+                    style="@style/label"
+                    android:text="@string/server_prompt" />
+
+                <Spinner
+                    android:id="@+id/server"
+                    style="@style/item_wrap"
+                    android:prompt="@string/server_prompt" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/username_group"
+                style="@style/group">
+
+                <TextView
+                    style="@style/label"
+                    android:text="@string/username" />
+
+                <EditText
+                    android:id="@+id/username"
+                    style="@style/edit"
+                    android:imeOptions="actionNext"
+                    android:nextFocusDown="@+id/pk_password" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/pk_password_group"
+                style="@style/group">
+
+                <TextView
+                    style="@style/label"
+                    android:text="@string/pk_password" />
+
+                <RelativeLayout style="@style/group_horizontal">
+
+                    <EditText
+                        android:id="@+id/pk_password"
+                        style="@style/edit"
+                        android:layout_alignParentLeft="true"
+                        android:layout_toLeftOf="@+id/pk_password_save"
+                        android:imeOptions="actionNext"
+                        android:nextFocusDown="@+id/password"
+                        android:password="true" />
+
+                    <CheckBox
+                        android:id="@+id/pk_password_save"
+                        style="@style/item_wrap"
+                        android:layout_alignParentRight="true"
+                        android:text="@string/pk_password_save_prompt" />
+
+                </RelativeLayout>
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/password_group"
+                style="@style/group">
+
+                <TextView
+                    style="@style/label"
+                    android:text="@string/password" />
+
+                <RelativeLayout style="@style/group_horizontal">
+
+                    <EditText
+                        android:id="@+id/password"
+                        style="@style/edit"
+                        android:layout_alignParentLeft="true"
+                        android:layout_toLeftOf="@+id/password_save"
+                        android:imeOptions="actionNext"
+                        android:nextFocusDown="@+id/response"
+                        android:password="true" />
+
+                    <CheckBox
+                        android:id="@+id/password_save"
+                        style="@style/item_wrap"
+                        android:layout_alignParentRight="true"
+                        android:text="@string/password_save_prompt" />
+
+                </RelativeLayout>
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/cr_group"
+                style="@style/group">
+
+                <TextView
+                    android:id="@+id/challenge"
+                    style="@style/label" />
+
+                <EditText
+                    android:id="@+id/response"
+                    style="@style/edit"
+                    android:imeOptions="actionNext" />
+
+            </LinearLayout>
+
+            <ProgressBar
+                android:id="@+id/progress"
+                style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:paddingBottom="8.0sp" />
+
+            <LinearLayout
+                style="@style/group_horizontal"
+                android:gravity="center_vertical"
+                android:paddingTop="8.0sp">
+
+                <ImageView
+                    android:id="@+id/status_icon"
+                    style="@style/image" />
+
+                <TextView
+                    android:id="@+id/status"
+                    style="@style/item"
+                    android:paddingLeft="8.0sp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/button_group"
+                style="@style/group">
+
+                <Button
+                    android:id="@+id/connect"
+                    style="@style/button"
+                    android:text="@string/connect" />
+
+                <Button
+                    android:id="@+id/disconnect"
+                    style="@style/button"
+                    android:text="@string/disconnect" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/conn_details_group"
+                style="@style/stats_group"
+                android:paddingTop="8.0sp">
+
+                <LinearLayout
+                    android:id="@+id/conn_details_boxed"
+                    style="@style/stats_boxed">
+
+                    <LinearLayout
+                        android:id="@+id/stats_group"
+                        style="@style/stats_section">
+
+                        <TextView
+                            style="@style/stats_header"
+                            android:text="@string/stats_group_header" />
+
+                        <TableLayout style="@style/stats_table">
+
+                            <TableRow style="@style/stats_row">
+
+                                <TextView
+                                    style="@style/stats_key"
+                                    android:text="@string/duration" />
+
+                                <TextView
+                                    android:id="@+id/duration"
+                                    style="@style/stats_value" />
+
+                            </TableRow>
+
+                            <TableRow style="@style/stats_row">
+
+                                <TextView
+                                    style="@style/stats_key"
+                                    android:text="@string/last_pkt_recv" />
+
+                                <TextView
+                                    android:id="@+id/last_pkt_recv"
+                                    style="@style/stats_value" />
+
+                            </TableRow>
+
+                            <TableRow style="@style/stats_row">
+
+                                <TextView
+                                    style="@style/stats_key"
+                                    android:text="@string/bytes_in" />
+
+                                <TextView
+                                    android:id="@+id/bytes_in"
+                                    style="@style/stats_value" />
+
+                            </TableRow>
+
+                            <TableRow style="@style/stats_row">
+
+                                <TextView
+                                    style="@style/stats_key"
+                                    android:text="@string/bytes_out" />
+
+                                <TextView
+                                    android:id="@+id/bytes_out"
+                                    style="@style/stats_value" />
+
+                            </TableRow>
+
+                        </TableLayout>
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/stats_expansion_group"
+                        style="@style/stats_group">
+
+                        <LinearLayout
+                            android:id="@+id/info_group"
+                            style="@style/stats_section">
+
+                            <TextView
+                                style="@style/stats_header"
+                                android:paddingTop="12.0sp"
+                                android:text="@string/info_group_header" />
+
+                            <TableLayout style="@style/stats_table">
+
+                                <TableRow
+                                    android:id="@+id/ipv4_addr_row"
+                                    style="@style/stats_row">
+
+                                    <TextView
+                                        style="@style/stats_key"
+                                        android:text="@string/ipv4_addr" />
+
+                                    <TextView
+                                        android:id="@+id/ipv4_addr"
+                                        style="@style/stats_value" />
+
+                                </TableRow>
+
+                                <TableRow
+                                    android:id="@+id/ipv6_addr_row"
+                                    style="@style/stats_row">
+
+                                    <TextView
+                                        style="@style/stats_key"
+                                        android:text="@string/ipv6_addr" />
+
+                                    <TextView
+                                        android:id="@+id/ipv6_addr"
+                                        style="@style/stats_value" />
+
+                                </TableRow>
+
+                                <TableRow
+                                    android:id="@+id/user_row"
+                                    style="@style/stats_row">
+
+                                    <TextView
+                                        style="@style/stats_key"
+                                        android:text="@string/user" />
+
+                                    <TextView
+                                        android:id="@+id/user"
+                                        style="@style/stats_value" />
+
+                                </TableRow>
+
+                                <TableRow
+                                    android:id="@+id/client_ip_row"
+                                    style="@style/stats_row">
+
+                                    <TextView
+                                        style="@style/stats_key"
+                                        android:text="@string/client_ip" />
+
+                                    <TextView
+                                        android:id="@+id/client_ip"
+                                        style="@style/stats_value" />
+
+                                </TableRow>
+
+                                <TableRow
+                                    android:id="@+id/server_host_row"
+                                    style="@style/stats_row">
+
+                                    <TextView
+                                        style="@style/stats_key"
+                                        android:text="@string/server_host" />
+
+                                    <TextView
+                                        android:id="@+id/server_host"
+                                        style="@style/stats_value" />
+
+                                </TableRow>
+
+                                <TableRow
+                                    android:id="@+id/server_ip_row"
+                                    style="@style/stats_row">
+
+                                    <TextView
+                                        style="@style/stats_key"
+                                        android:text="@string/server_ip" />
+
+                                    <TextView
+                                        android:id="@+id/server_ip"
+                                        style="@style/stats_value" />
+
+                                </TableRow>
+
+                                <TableRow
+                                    android:id="@+id/server_port_row"
+                                    style="@style/stats_row">
+
+                                    <TextView
+                                        style="@style/stats_key"
+                                        android:text="@string/server_port" />
+
+                                    <TextView
+                                        android:id="@+id/server_port"
+                                        style="@style/stats_value" />
+
+                                </TableRow>
+
+                                <TableRow
+                                    android:id="@+id/server_proto_row"
+                                    style="@style/stats_row">
+
+                                    <TextView
+                                        style="@style/stats_key"
+                                        android:text="@string/server_proto" />
+
+                                    <TextView
+                                        android:id="@+id/server_proto"
+                                        style="@style/stats_value" />
+
+                                </TableRow>
+
+                            </TableLayout>
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/details_more_less"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:paddingTop="8.0sp"
+                        android:textAppearance="?android:textAppearanceSmall"
+                        android:textColor="#ff8080ff" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/group"
+                android:padding="5.0dip">
+
+                <View style="@style/spacer16" />
+
+                <LinearLayout
+                    style="@style/ad_layout"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        style="@style/ad_image"
+                        android:src="@drawable/pt" />
+
+                    <LinearLayout
+                        style="@style/ad_layout"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/item"
+                            android:text="@string/privatetunnel_ad" />
+
+                        <TextView
+                            style="@style/item"
+                            android:autoLink="web"
+                            android:text="@string/privatetunnel_link" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <View style="@style/spacer16" />
+
+                <LinearLayout
+                    style="@style/ad_layout"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        style="@style/ad_image"
+                        android:src="@drawable/icon" />
+
+                    <LinearLayout
+                        style="@style/ad_layout"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/item"
+                            android:text="@string/openvpn_ad" />
+
+                        <TextView
+                            style="@style/item"
+                            android:autoLink="web"
+                            android:text="@string/openvpn_link" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <View style="@style/spacer16" />
+
+            <TextView
+                style="@style/footer"
+                android:text="@string/trademark" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>
+

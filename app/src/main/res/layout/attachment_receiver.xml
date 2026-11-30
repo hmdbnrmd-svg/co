@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/group"
+    android:padding="3.0mm">
+
+    <LinearLayout style="@style/group_horizontal">
+
+        <ImageView
+            style="@style/image"
+            android:src="@drawable/info" />
+
+        <LinearLayout
+            style="@style/group"
+            android:paddingLeft="16.0sp">
+
+            <TextView
+                style="@style/title"
+                android:text="@string/ar_title" />
+
+            <View style="@style/spacer16" />
+
+            <LinearLayout
+                style="@style/group_wrap"
+                android:background="@drawable/profile_box">
+
+                <TextView
+                    android:id="@+id/ar_profile_name"
+                    style="@style/item"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/ar_profile_description"
+                    style="@style/subtitle" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/ar_profile_note"
+                style="@style/item"
+                android:paddingTop="16.0sp"
+                android:textColor="#ffff8080" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <View style="@style/spacer16" />
+
+    <LinearLayout
+        android:layout_width="fill_parent"
+        android:layout_height="fill_parent"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/ar_accept_button"
+            android:layout_width="0.0dip"
+            android:layout_height="wrap_content"
+            android:layout_weight="0.5"
+            android:text="@string/ar_accept" />
+
+        <Button
+            android:id="@+id/ar_cancel_button"
+            android:layout_width="0.0dip"
+            android:layout_height="wrap_content"
+            android:layout_weight="0.5"
+            android:text="@string/ar_cancel" />
+    </LinearLayout>
+</LinearLayout>

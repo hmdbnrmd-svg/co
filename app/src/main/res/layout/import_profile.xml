@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="fill_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        style="@style/group"
+        android:padding="3.0mm">
+
+        <TextView
+            android:id="@+id/import_server_prompt"
+            style="@style/label"
+            android:text="@string/import_server_prompt" />
+
+        <AutoCompleteTextView
+            android:id="@+id/import_server"
+            style="@style/edit"
+            android:imeOptions="actionNext"
+            android:nextFocusDown="@+id/username"
+            android:prompt="@string/import_server_prompt" />
+
+        <TextView
+            android:id="@+id/username_prompt"
+            style="@style/label"
+            android:text="@string/username" />
+
+        <EditText
+            android:id="@+id/username"
+            style="@style/edit"
+            android:imeOptions="actionNext"
+            android:nextFocusDown="@+id/password" />
+
+        <TextView
+            android:id="@+id/password_prompt"
+            style="@style/label"
+            android:text="@string/password" />
+
+        <EditText
+            android:id="@+id/password"
+            style="@style/edit"
+            android:imeOptions="actionDone"
+            android:password="true" />
+
+        <LinearLayout
+            style="@style/group"
+            android:padding="8.0sp">
+
+            <CheckBox
+                android:id="@+id/import_autologin_checkbox"
+                style="@style/item"
+                android:text="@string/import_autologin_checkbox_text" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/import_button_group"
+            android:layout_width="fill_parent"
+            android:layout_height="fill_parent"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/import_button"
+                style="@style/item"
+                android:layout_width="0.0dip"
+                android:layout_weight="0.5"
+                android:text="@string/import_button_text" />
+
+            <Button
+                android:id="@+id/import_cancel_button"
+                style="@style/item"
+                android:layout_width="0.0dip"
+                android:layout_weight="0.5"
+                android:text="@string/import_cancel_button_text" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/import_progress"
+            style="@android:style/Widget.ProgressBar.Large"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

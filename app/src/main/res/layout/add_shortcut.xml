@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="fill_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        style="@style/group"
+        android:padding="3.0mm">
+
+        <TextView
+            style="@style/title"
+            android:text="@string/profile_context_menu_create_shortcut" />
+
+        <LinearLayout
+            style="@style/info_box"
+            android:padding="12.0dip">
+
+            <LinearLayout style="@style/group_wrap">
+
+                <TextView
+                    style="@style/subtitle"
+                    android:text="@string/add_shortcut_help_text" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            style="@style/label"
+            android:text="@string/profile_prompt" />
+
+        <Spinner
+            android:id="@+id/profile"
+            style="@style/item_wrap"
+            android:prompt="@string/profile_prompt" />
+
+        <TextView
+            style="@style/label"
+            android:text="@string/create_shortcut_prompt" />
+
+        <EditText
+            android:id="@+id/shortcut_name"
+            style="@style/edit"
+            android:imeOptions="actionDone" />
+
+        <LinearLayout
+            android:layout_width="fill_parent"
+            android:layout_height="fill_parent"
+            android:orientation="horizontal"
+            android:paddingTop="8.0sp">
+
+            <Button
+                android:id="@+id/cancel_shortcut_button"
+                style="@style/item"
+                android:layout_width="0.0dip"
+                android:layout_weight="0.5"
+                android:text="@string/create_shortcut_cancel" />
+
+            <Button
+                android:id="@+id/create_shortcut_button"
+                style="@style/item"
+                android:layout_width="0.0dip"
+                android:layout_weight="0.5"
+                android:text="@string/create_shortcut_yes" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
