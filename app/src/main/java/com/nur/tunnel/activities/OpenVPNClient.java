@@ -1400,6 +1400,7 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
         ab.setTitle("No Update");
         ab.setMessage("Sorry there's no Update Available. Your current Server Version is " + oldVersion);
         ab.setPositiveButton("Ok", null);
+        ab.show();
     }
 
     @Override
@@ -3440,14 +3441,19 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
                 JSONObject js = new JSONObject(str);
                 String newVersion = js.getString("Version");
 
-                if (versionCompare(newVersion, oldVersion)) {
+                if (js.has("Servers")) {
                     OutputStream out = new FileOutputStream(file);
                     out.write(str.getBytes());
+                    out.flush();
+                    out.close();
+                    for (File f : getFilesDir().listFiles()) {
+                        if (f.getAbsolutePath().endsWith(".ovpn")) f.delete();
+                    }
+                    if (editor != null) editor.putInt("MyProfile", 1).apply();
+                    showToast("تم تحديث الخوادم والأنفاق v" + newVersion);
                     Utils.restart_app(OpenVPNClient.this);
-
-
                 } else {
-                    showToast("No Update Found!");
+                    showToast("No Valid Config Found!");
                 }
             } catch (Exception e) {
                 showToast(e.getMessage());
