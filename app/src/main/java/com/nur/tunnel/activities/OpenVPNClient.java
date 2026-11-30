@@ -1368,6 +1368,7 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
                 f.delete();
             }
             //   }
+            if (editor != null) { editor.putInt("MyProfile", 1).apply(); }
             Utils.restart_app(OpenVPNClient.this);
             return;
         }
@@ -1666,8 +1667,10 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
         if (myPrefs.getInt("network_position", 0) <= listNetwork.size()) {
             network_spin.setSelection(myPrefs.getInt("network_position", 0));
         }
-        if (myPrefs.getInt("MyProfile", 0) <= listProfiles.size()) {
-            profile_spin.setSelection(myPrefs.getInt("MyProfile", 0));
+        int defProfIdx = listProfiles.size() > 1 ? 1 : 0;
+        int savedProfIdx = myPrefs.getInt("MyProfile", defProfIdx);
+        if (savedProfIdx >= 0 && savedProfIdx < listProfiles.size()) {
+            profile_spin.setSelection(savedProfIdx);
         }
         TextView configversion = (TextView) findViewById(R.id.config_version);
         configversion.setText(version);
@@ -3480,6 +3483,28 @@ public class OpenVPNClient extends OpenVPNClientBase implements ServerUpdate.OnU
         LinearLayout configpaste = (LinearLayout) findViewById(R.id.b_paste);
         LinearLayout clearbtn = (LinearLayout) findViewById(R.id.b_clear);
         LinearLayout exitbtn = (LinearLayout) findViewById(R.id.b_exit);
+        View randomPill = findViewById(R.id.mhr_random_btn);
+        if (randomPill != null) {
+            randomPill.setOnClickListener(new OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (profile_spin != null && listProfiles != null && listProfiles.size() > 0) {
+                        profile_spin.setSelection(0);
+                        editor.putInt("MyProfile", 0).apply();
+                        showToast("Auto Select Server");
+                    }
+                }
+            });
+        }
+        View createPill = findViewById(R.id.mhr_create_btn);
+        if (createPill != null) {
+            createPill.setOnClickListener(new OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    showCustomTweakDialog();
+                }
+            });
+        }
 
         updatebtn.setOnClickListener(new OnClickListener() {
             @Override
