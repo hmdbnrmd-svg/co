@@ -16,8 +16,8 @@
     <string name="advanced_menu">Advanced</string>
     <string name="alt_proxy_summary">Enable Private Tunnel proxy (for Private Tunnel profiles only)</string>
     <string name="alt_proxy_title">Private Tunnel Proxy</string>
-    <string name="app">MVPN TUNNEL V5</string>
-    <string name="app_name">MVPN TUNNEL V5</string>
+    <string name="app">MVPN Tunnel Free</string>
+    <string name="app_name">MVPN Tunnel Free</string>
     <string name="app_shortcut_title">MVPN TUNNEL V5</string>
     <string name="link_update">https://ais-dev-qufjxwjjfxxkan6m55xhvf-712901549452.europe-west1.run.app/api/app/update</string>
     <string name="apprate_dismiss">No thanks</string>
