@@ -21,6 +21,7 @@
     {
       "tag": "socks",
       "port": 10808,
+      "listen": "127.0.0.1",
       "protocol": "socks",
       "settings": {
         "auth": "noauth",
@@ -31,13 +32,15 @@
         "enabled": true,
         "destOverride": [
           "http",
-          "tls"
+          "tls",
+          "quic"
         ]
       }
     },
     {
       "tag": "http",
       "port": 10809,
+      "listen": "127.0.0.1",
       "protocol": "http",
       "settings": {
         "userLevel": 8
@@ -62,16 +65,6 @@
               }
             ]
           }
-        ],
-        "servers": [
-          {
-            "address": "v2ray.cool",
-            "method": "chacha20",
-            "ota": false,
-            "password": "123456",
-            "port": 10086,
-            "level": 8
-          }
         ]
       },
       "streamSettings": {
@@ -83,25 +76,47 @@
     },
     {
       "protocol": "freedom",
-      "settings": {},
+      "settings": {
+        "domainStrategy": "UseIP"
+      },
       "tag": "direct"
     },
     {
+      "protocol": "dns",
+      "tag": "dns-out"
+    },
+    {
       "protocol": "blackhole",
-      "tag": "block",
       "settings": {
         "response": {
           "type": "http"
         }
-      }
+      },
+      "tag": "block"
     }
   ],
   "routing": {
     "domainStrategy": "IPIfNonMatch",
-    "rules": []
+    "rules": [
+      {
+        "type": "field",
+        "inboundTag": [
+          "socks"
+        ],
+        "network": "udp",
+        "port": "53",
+        "outboundTag": "dns-out"
+      }
+    ]
   },
   "dns": {
-    "hosts": {},
-    "servers": []
+    "hosts": {
+      "dns.google": "8.8.8.8"
+    },
+    "servers": [
+      "1.1.1.1",
+      "8.8.8.8",
+      "https+local://1.1.1.1/dns-query"
+    ]
   }
 }
