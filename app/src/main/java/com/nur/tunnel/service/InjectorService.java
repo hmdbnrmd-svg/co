@@ -278,8 +278,9 @@ public class InjectorService extends Service implements Runnable, Handler.Callba
                     if (c == null) {
                         return false;
                     }
-                    String proxy = config.getProxy();
-                    int proxyPort = Integer.parseInt(config.getProxyPort());
+                    String proxy = (config.getProxy() != null && !config.getProxy().isEmpty()) ? config.getProxy() : config.getSSHHost();
+                    String portRaw = config.getProxyPort();
+                    int proxyPort = (portRaw != null && !portRaw.isEmpty()) ? Integer.parseInt(portRaw.trim()) : 8080;
 
                     String remote = proxy + ":" + proxyPort;
 
