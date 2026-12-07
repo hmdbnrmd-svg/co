@@ -95,6 +95,9 @@ public class V2rayVPNService extends VpnService implements V2rayServicesListener
         builder.addRoute("0.0.0.0", 0);
         builder.addDnsServer("1.1.1.1");
         builder.addDnsServer("8.8.4.4");
+        try {
+            builder.addDisallowedApplication(getPackageName());
+        } catch (Exception ignored) {}
         if (v2rayConfig.BLOCKED_APPS != null) {
             for (int i = 0; i < v2rayConfig.BLOCKED_APPS.size(); i++) {
                 try {
