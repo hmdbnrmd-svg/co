@@ -113,14 +113,24 @@ public class Utilities {
                         .getJSONArray("vnext").getJSONObject(0)
                         .getString("port");
             } catch (Exception e) {
-                v2rayConfig.CONNECTED_V2RAY_SERVER_ADDRESS = config_json.getJSONArray("outbounds")
-                        .getJSONObject(0).getJSONObject("settings")
-                        .getJSONArray("servers").getJSONObject(0)
-                        .getString("address");
-                v2rayConfig.CONNECTED_V2RAY_SERVER_PORT = config_json.getJSONArray("outbounds")
-                        .getJSONObject(0).getJSONObject("settings")
-                        .getJSONArray("servers").getJSONObject(0)
-                        .getString("port");
+                try {
+                    v2rayConfig.CONNECTED_V2RAY_SERVER_ADDRESS = config_json.getJSONArray("outbounds")
+                            .getJSONObject(0).getJSONObject("settings")
+                            .getJSONArray("servers").getJSONObject(0)
+                            .getString("address");
+                    v2rayConfig.CONNECTED_V2RAY_SERVER_PORT = config_json.getJSONArray("outbounds")
+                            .getJSONObject(0).getJSONObject("settings")
+                            .getJSONArray("servers").getJSONObject(0)
+                            .getString("port");
+                } catch (Exception e2) {
+                    String wgEndpoint = config_json.getJSONArray("outbounds")
+                            .getJSONObject(0).getJSONObject("settings")
+                            .getJSONArray("peers").getJSONObject(0)
+                            .optString("endpoint", "wireguard:51820");
+                    String[] epParts = wgEndpoint.split(":");
+                    v2rayConfig.CONNECTED_V2RAY_SERVER_ADDRESS = epParts.length > 0 ? epParts[0] : "wireguard";
+                    v2rayConfig.CONNECTED_V2RAY_SERVER_PORT = epParts.length > 1 ? epParts[1] : "51820";
+                }
             }
             try {
                 if (config_json.has("policy")) {
